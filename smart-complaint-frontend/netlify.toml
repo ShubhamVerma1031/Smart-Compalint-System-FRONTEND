@@ -1,0 +1,27 @@
+# netlify.toml — Netlify deployment configuration
+# Docs: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  publish = "."
+  # This command injects the BACKEND_URL env var (set in Netlify dashboard)
+  # into config.js at build time so the frontend knows where the API lives.
+  command = "echo \"window.BACKEND_URL = '${BACKEND_URL}';\" > config.js"
+
+[build.environment]
+  # Fallback — override this in Netlify dashboard → Site Settings → Environment Variables
+  BACKEND_URL = "http://localhost:8080"
+
+# ── Headers ──────────────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# ── Redirects ─────────────────────────────────────────────────────────────────
+# Single-page app fallback (all routes serve index.html)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
